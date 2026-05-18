@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>揭阳非遗地图</title>
+
+<script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=c648228717320527dbc275c9de75708c"></script>
+
+<style>
+body {
+  background-color: #f8f9fa;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: sans-serif;
+}
+.container {
+  height: 100vh;
+  width: 100%;
+  padding-bottom: 100px;
+  box-sizing: border-box;
+}
+
+.map-header {
+  background-color: #8B0000;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  font-size: 36px;
+  font-weight: bold;
+}
+
+#amap-container {
+  width: 100%;
+  height: calc(100vh - 100px);
+}
+
+.info-window {
+  width: 280px;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.info-img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}
+.info-body {
+  padding: 12px;
+}
+.info-window h3 {
+  color: #8B0000;
+  font-size: 18px;
+  margin: 0 0 6px;
+}
+.info-window .tag {
+  display: inline-block;
+  background: #8B0000;
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.info-window p {
+  font-size: 14px;
+  color: #333;
+  margin: 2px 0;
+}
+
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  box-shadow: 0 -1px 5px rgba(0,0,0,0.1);
+  z-index: 999;
+}
+.tab-item {
+  font-size: 30px;
+  color: #666;
+  text-align: center;
+  cursor: pointer;
+}
+.tab-item.active {
+  color: #8B0000;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="map-header">📍 揭阳非遗文化地图</div>
+  <div id="amap-container"></div>
+</div>
+
+<div class="tab-bar">
+  <div class="tab-item" onclick="goHome()">首页</div>
+  <div class="tab-item" onclick="goScan()">AR扫描</div>
+  <div class="tab-item active">非遗地图</div>
+  <div class="tab-item">我的</div>
+</div>
+
+<script>
+const map = new AMap.Map('amap-container', {
+  zoom: 11.5,
+  center: [116.36, 23.55],
+  resizeEnable: true
+});
+
+// ✅ 全部使用本地 images 文件夹图片
+const heritageData = [
+  {
+    name: "普宁英歌舞",
+    address: "普宁市·德安里",
+    tag: "国家级非遗",
+    img: "images/puningyingge.jpg",
+    lng: 116.16, lat: 23.39
+  },
+  {
+    name: "乔林烧龙",
+    address: "揭东区·乔林社区",
+    tag: "国家级非遗",
+    img: "images/qiaolinshaolong.jpg",
+    lng: 116.41, lat: 23.56
+  },
+  {
+    name: "榕城青狮",
+    address: "榕城区·古城",
+    tag: "国家级非遗",
+    img: "images/rongchengqingshi.jpg",
+    lng: 116.37, lat: 23.53
+  },
+  {
+    name: "城隍庙木雕",
+    address: "榕城区·城隍庙",
+    tag: "国家级非遗",
+    img: "images/mudiao.png",
+    lng: 116.36, lat: 23.54
+  },
+  {
+    name: "阳美翡翠玉雕",
+    address: "揭东区·阳美玉都",
+    tag: "国家级非遗",
+    img: "images/yangmeiyudiao.jpg",
+    lng: 116.40, lat: 23.57
+  },
+  {
+    name: "铁枝木偶戏",
+    address: "榕城区·古榕武庙",
+    tag: "国家级非遗",
+    img: "images/rongchengmuou.jpg",
+    lng: 116.36, lat: 23.55
+  },
+  {
+    name: "潮剧",
+    address: "榕城区·潮剧中心",
+    tag: "国家级非遗",
+    img: "images/chaoju.jpg",
+    lng: 116.36, lat: 23.54
+  },
+  {
+    name: "嵌瓷",
+    address: "普宁市·里湖关帝庙",
+    tag: "国家级非遗",
+    img: "images/puningqianci.jpg",
+    lng: 116.15, lat: 23.38
+  }
+];
+
+heritageData.forEach(item => {
+  const marker = new AMap.Marker({
+    position: [item.lng, item.lat],
+    title: item.name
+  });
+  marker.addTo(map);
+
+  marker.on('click', () => {
+    const content = `
+      <div class="info-window">
+        <img src="${item.img}" class="info-img">
+        <div class="info-body">
+          <h3>${item.name}</h3>
+          <div class="tag">${item.tag}</div>
+          <p>📍 ${item.address}</p>
+        </div>
+      </div>
+    `;
+    new AMap.InfoWindow({ content }).open(map, marker.getPosition());
+  });
+});
+
+function goHome(){ location.href="index.html" }
+function goScan(){ location.href="scan.html" }
+</script>
+</body>
+</html>

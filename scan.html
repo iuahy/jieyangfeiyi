@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>非遗AR扫描</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #000;
+      color: #fff;
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+    /* 视频画面占满全屏 */
+    #video-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* 扫描框UI */
+    .scan-frame {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 200px;
+      height: 200px;
+      border: 3px solid #fff;
+      border-radius: 16px;
+      z-index: 2;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+    }
+    /* 提示文字 */
+    .tip-text {
+      position: fixed;
+      bottom: 120px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 16px;
+      z-index: 3;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+    /* 返回按钮 */
+    .back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: rgba(0,0,0,0.5);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      z-index: 3;
+      cursor: pointer;
+    }
+    .loading-text {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 18px;
+      z-index: 4;
+    }
+  </style>
+</head>
+<body>
+  <div id="video-container">
+    <video id="camera-video" autoplay playsinline muted></video>
+  </div>
+
+  <!-- 扫描框 -->
+  <div class="scan-frame"></div>
+
+  <!-- 提示文字 -->
+  <div class="tip-text">将非遗标志物放入框内，开启AR体验</div>
+
+  <!-- 返回首页按钮 -->
+  <button class="back-btn" onclick="goBack()">← 返回首页</button>
+
+  <!-- 加载提示 -->
+  <div id="loading" class="loading-text">正在打开摄像头...</div>
+
+  <script>
+    const video = document.getElementById('camera-video');
+    const loading = document.getElementById('loading');
+
+    // 打开摄像头
+    async function openCamera() {
+      try {
+        // 请求用户摄像头权限
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' } // 默认调用后置摄像头（手机端）
+        });
+        video.srcObject = stream;
+        loading.style.display = 'none'; // 隐藏加载提示
+      } catch (err) {
+        loading.innerText = "摄像头打开失败，请检查权限设置";
+        console.error("摄像头错误：", err);
+      }
+    }
+
+    // 返回首页
+    function goBack() {
+      // 关闭摄像头
+      const stream = video.srcObject;
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+      // 回到首页
+      window.location.href = "index.html";
+    }
+
+    // 页面加载完成后打开摄像头
+    window.onload = openCamera;
+  </script>
+</body>
+</html>
